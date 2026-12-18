@@ -283,8 +283,8 @@
       ${e.team ? '<label>팀명<input name="teamName" maxlength="30"></label>' : ''}
       <label><span id="whoLabel">${e.team ? '대표자 이름' : '이름'}</span><input name="who" maxlength="30" autocomplete="name"></label>
       <label>${e.team ? '대표자 휴대폰 번호' : '휴대폰 번호'}<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
-      <div class="two"><label>${e.team ? '대표자 나이' : '나이'}<input name="age" type="number" inputmode="numeric" min="1" max="120"></label>
-      <label>사는 지역 (읍·면·동)<input name="area" maxlength="20" placeholder="예: 동홍동"></label></div>
+      ${e.askAge ? `<div class="two"><label>${e.team ? '대표자 나이' : '나이'}<input name="age" type="number" inputmode="numeric" min="1" max="120"></label>
+      <label>사는 지역 (읍·면·동)<input name="area" maxlength="20" placeholder="예: 동홍동"></label></div>` : '<label>사는 지역 (읍·면·동)<input name="area" maxlength="20" placeholder="예: 동홍동"></label>'}
       ${e.team ? '<div class="lab"><label for="people">팀 인원수</label><div class="stepper"><button type="button" class="btn line" data-step="-1" aria-label="인원 줄이기">−</button><input id="people" name="people" type="number" min="1" max="20" value="4"><button type="button" class="btn line" data-step="1" aria-label="인원 늘리기">＋</button></div></div>' : ''}
       <h3>② 취소 비밀번호와 남길 말</h3>
       <label>취소용 비밀번호 (숫자 4자리)<input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
@@ -292,7 +292,7 @@
       <p class="wait">가족이 같은 휴대폰 번호로 여러 명 신청할 때는 <b>사람마다 비밀번호 4자리를 다르게</b> 정해 주세요.</p>
       <label>남기실 말 (선택)<textarea name="memo" rows="2" maxlength="300"></textarea></label>
       <h3>③ 개인정보 동의</h3>
-      <div class="consent"><b>개인정보 수집·이용 안내</b><br>수집 항목: 이름, 휴대폰 번호, 나이, 사는 지역${e.team ? ', 팀 인원수, 팀명' : ''}, 취소용 비밀번호(암호화해 보관), 남기신 말 (14세 미만은 보호자 성함 포함)<br>이용 목적: 행사 참가 접수·취소 확인과 안내 문자 발송<br>보관 기간: ${KEEP} (이후 자동 삭제)<br>동의하지 않을 수 있으며, 동의하지 않으면 신청할 수 없습니다.
+      <div class="consent"><b>개인정보 수집·이용 안내</b><br>수집 항목: 이름, 휴대폰 번호${e.askAge ? ', 나이' : ''}, 사는 지역, 만 14세 미만 여부${e.team ? ', 팀 인원수, 팀명' : ''}, 취소용 비밀번호(암호화해 보관), 남기신 말 (14세 미만은 보호자 성함 포함)<br>이용 목적: 행사 참가 접수·취소 확인과 안내 문자 발송<br>보관 기간: ${KEEP} (이후 자동 삭제)<br>동의하지 않을 수 있으며, 동의하지 않으면 신청할 수 없습니다.
       <label class="check"><input type="checkbox" name="agree">동의합니다</label></div>
       <div class="err" id="err" role="alert"></div>
       <button class="btn wide" id="send">${full(e) ? '대기 신청하기' : '신청하기'}</button></form>`;
@@ -310,18 +310,18 @@
       if (e.team && !val('teamName')) return fail('팀명을 적어 주세요.');
       if (!val('who')) return fail('이름을 적어 주세요.');
       if (!/^01\d{8,9}$/.test(phone)) return fail('휴대폰 번호를 정확히 적어 주세요.');
-      if (!(age >= 1 && age <= 120)) return fail('나이를 적어 주세요.');
+      if (e.askAge && !(age >= 1 && age <= 120)) return fail('나이를 적어 주세요.');
       if (!val('area')) return fail('사는 지역을 적어 주세요.');
       const child = f.under14.checked;
-      if (age < 14 && !child) return fail('만 14세 미만이면 위의 체크박스에 표시해 주세요.');
-      if (child && age >= 14) return fail('만 14세 미만 체크와 나이가 맞지 않아요.');
+      if (e.askAge && age < 14 && !child) return fail('만 14세 미만이면 위의 체크박스에 표시해 주세요.');
+      if (e.askAge && child && age >= 14) return fail('만 14세 미만 체크와 나이가 맞지 않아요.');
       if (child && !val('gName')) return fail('보호자 성함을 적어 주세요.');
       if (!(people >= 1 && people <= 20)) return fail('인원은 1~20명으로 적어 주세요.');
       if (!/^\d{4}$/.test(val('pin'))) return fail('취소용 비밀번호를 숫자 4자리로 정해 주세요.');
       if (!f.agree.checked) return fail('개인정보 수집·이용에 동의해 주세요.');
       sending = true; fail(''); $('send').disabled = true; $('send').textContent = '보내는 중…';
       try {
-        const r = await call('apply', { ev: e.id, name: val('who'), phone, age, area: val('area'), teamName: val('teamName'), people, memo: val('memo'), guardian: child ? val('gName') : '', pin: val('pin'), agree: true });
+        const r = await call('apply', { ev: e.id, name: val('who'), phone, age, area: val('area'), teamName: val('teamName'), people, memo: val('memo'), under14: child, guardian: child ? val('gName') : '', pin: val('pin'), agree: true });
         const wait = r.status === '대기';
         main.innerHTML = `<div class="panel center"><h2>${wait ? '대기 신청이 접수됐어요' : '참가가 확정됐어요'}</h2><p class="meta">${wait ? '내 대기 순번' : '내 참가번호'}</p><div class="ticket">${wait ? r.waitNo + '번' : esc(r.no)}</div><p class="meta">${esc(nameOf(e))}\n${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? '\n장소 ' + esc(e.place) : ''}\n취소할 때는 정하신 비밀번호 4자리가 필요해요.\n이 화면을 캡처해 두시면 현장에서 편해요.</p><button type="button" class="btn wide" id="more">처음으로</button></div>`;
         $('more').onclick = () => showList();
@@ -441,7 +441,7 @@
         <div class="line1"><button type="button" class="who" aria-expanded="${openRow === a.id}"><em>${esc(a.no)}</em><span><b>${a.teamName ? esc(a.teamName) + ' · ' : ''}${esc(a.name)}</b><span class="small">${esc(a.phone)}</span></span></button>
         <span class="badge${a.status === '대기' ? ' amber' : ''}">${esc(a.status)}${a.status === '대기' ? ' ' + a.waitNo + '번' : ''}</span><button type="button" class="btn line sms${a.sent.includes(tpl) ? ' done' : ''}">${a.sent.includes(tpl) ? '✓ 보냄' : '문자'}</button></div>
         ${a.needSms && a.status === '확정' ? '<span class="badge need">대기→확정 · 문자 안내 필요</span>' : ''}
-        ${openRow === a.id ? `<p class="meta">${esc(a.age)}세 · ${esc(a.area)}${e.team ? ' · ' + esc(a.people) + '명' : ''}${a.guardian ? '\n만 14세 미만 · 보호자 ' + esc(a.guardian) : ''}${a.memo ? '\n' + esc(a.memo) : ''}\n신청 ${esc(a.created)}</p><div class="row">${a.status === '취소' ? '' : '<button type="button" class="btn line stop">취소 처리</button>'}<button type="button" class="btn line del">삭제</button></div>` : ''}</div>`).join('') : '<p class="meta center">해당하는 신청이 없어요.</p>';
+        ${openRow === a.id ? `<p class="meta">${a.age ? esc(a.age) + '세 · ' : ''}${esc(a.area)}${e.team ? ' · ' + esc(a.people) + '명' : ''}${a.guardian ? '\n만 14세 미만 · 보호자 ' + esc(a.guardian) : ''}${a.memo ? '\n' + esc(a.memo) : ''}\n신청 ${esc(a.created)}</p><div class="row">${a.status === '취소' ? '' : '<button type="button" class="btn line stop">취소 처리</button>'}<button type="button" class="btn line del">삭제</button></div>` : ''}</div>`).join('') : '<p class="meta center">해당하는 신청이 없어요.</p>';
       $('rows').querySelectorAll('.person').forEach(el => {
         const a = applies.find(x => x.id === el.dataset.id);
         el.querySelector('.who').onclick = () => { openRow = openRow === a.id ? null : a.id; rows(); };
@@ -477,6 +477,8 @@
       <div class="two"><label>신청 단위<select name="unit"><option value="">개인 신청</option><option value="team">팀·가족 신청</option></select></label><label>입장권 색<select name="tone">${Object.keys(TONES).map(k => `<option>${k}</option>`).join('')}</select></label></div>
       <div class="two"><label>장소<input name="place"></label><label>정원 (0 = 제한 없음)<input name="cap" type="number" min="0" value="0"></label></div>
       <p class="meta">정원은 개인 신청이면 명, 팀 신청이면 팀 수예요.</p>
+      <label class="check"><input type="checkbox" name="askAge">참가자 나이를 받아야 하는 프로그램이에요</label>
+      <p class="meta">체크하면 신청서에 나이 칸이 생겨요. 체크하지 않으면 "만 14세 미만" 체크박스만 보여요.</p>
       <label>접수 마감 시간 (선택)<input name="deadline" type="datetime-local"></label>
       <p class="meta">비워 두면 행사 전날 밤 12시에 자동 마감돼요. 그보다 이른 시간만 정할 수 있어요. 정원이 차면 대기 신청은 전날 밤 12시까지 받아요.</p>
       <label>안내 문구<textarea name="info" rows="2"></textarea></label>
@@ -487,7 +489,7 @@
       const f = ev.target.elements;
       if (!f.ttl.value.trim() || !f.date.value) { $('newErr').textContent = '프로그램 이름과 날짜를 넣어 주세요.'; return; }
       $('mk').disabled = true;
-      const ok = await adminCall('create', { ev: { fest: f.fest.value, tone: f.tone.value, title: f.ttl.value, date: f.date.value, time: f.time.value, deadline: f.deadline.value, place: f.place.value, info: f.info.value, program: f.program.value, cap: f.cap.value, team: f.unit.value === 'team' } });
+      const ok = await adminCall('create', { ev: { fest: f.fest.value, tone: f.tone.value, title: f.ttl.value, date: f.date.value, time: f.time.value, deadline: f.deadline.value, place: f.place.value, info: f.info.value, program: f.program.value, cap: f.cap.value, team: f.unit.value === 'team', askAge: f.askAge.checked } });
       $('mk').disabled = false;
       if (ok) { view = 'list'; listFilter = '접수 중'; showAdmin(); toast('프로그램을 만들었어요'); }
     };
