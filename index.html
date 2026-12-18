@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>행사 참가 신청</title>
+<meta name="description" content="행사 프로그램을 골라 참가 신청하고, 내 신청을 확인·취소하는 페이지입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* 2안 제주 바다 티켓: 밝은 회색 바탕, 흰 입장권 카드, 제주 바다색 강조, 감귤색 신청 버튼 */
+  :root{color-scheme:light;--ink:#202C45;--bg:#F3F6F7;--cream:#F6F1E6;--sea:#005B60;--sea-soft:#DDF0EE;--orange:#F26B21;--sub:#4a5568;--line:#cbd5db;--warm:#FDE7DA;--warm-ink:#9C3D14;--gray:#e8ecef}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font:17px/1.6 "Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-x:clip}
+  .switch{display:flex;justify-content:center;background:var(--ink);padding:10px}
+  .switch[hidden]{display:none}
+  .switch button{border:1px solid #fff;background:#fff;color:var(--ink);border-radius:999px;min-height:48px;padding:0 22px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  header{background:var(--cream);padding:22px 20px 58px;position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'><path d='M0 20C60 6 110 30 180 18S310 4 400 18V46H0Z' fill='%239CCFD0'/><path d='M0 30C70 18 130 40 200 28S330 18 400 28V46H0Z' fill='%23005B60'/><path d='M0 40C80 32 150 46 230 38S350 34 400 40V46H0Z' fill='%23F3F6F7'/></svg>") 0 0/100% 100% no-repeat}
+  header>div{max-width:560px;margin:0 auto;position:relative}
+  header>div::after{content:"";position:absolute;right:4px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--orange)}
+  header small{color:var(--sub);font-weight:600;font-size:14px}
+  #secret{display:inline-block;padding:6px 10px 6px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  header h1{font-size:32px;font-weight:800;line-height:1.25;margin-top:2px}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  main.admin{max-width:920px}
+  .panel{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(20,40,60,.08)}
+  h2{font-size:23px;font-weight:800;line-height:1.35}
+  h3{font-size:17px;margin-top:26px;padding-bottom:8px;border-bottom:2px solid var(--gray)}
+  .meta{font-size:16px;color:var(--sub);white-space:pre-line}
+  .program{margin-top:14px;border-top:2px solid var(--gray);padding-top:14px;font-size:17px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
+  label,.lab{display:block;font-size:16px;font-weight:700;margin-top:16px}
+  input,textarea,select{width:100%;font:inherit;font-size:18px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:5px;background:#fff;color:inherit}
+  textarea{min-height:0}
+  input:focus,textarea:focus,select:focus,button:focus-visible,.card:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .consent{margin-top:16px;background:var(--bg);border-radius:12px;padding:14px;font-size:14px;color:var(--sub)}
+  .check{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--ink);font-size:16px}
+  .check input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:var(--sea)}
+  .btn{border:0;border-radius:14px;min-height:48px;padding:10px 18px;font:inherit;font-size:16px;font-weight:700;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  .btn:disabled{opacity:.45;cursor:default}
+  .wide{display:block;width:100%;min-height:60px;font-size:20px;font-weight:800;margin-top:16px;text-align:center}
+  .wide,.gold{background:var(--orange);color:var(--ink)}
+  .line{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+  .link{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;min-height:48px;padding:6px 0;margin-bottom:4px;text-decoration:underline}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .err{color:#c92a2a;font-size:15px;min-height:20px;margin-top:8px;white-space:pre-line}
+  .center{text-align:center;padding:34px 20px}
+  .ticket{font-size:44px;font-weight:800;color:var(--sea);background:var(--sea-soft);border-radius:14px;margin:6px 0 14px}
+  .wait{background:var(--warm);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+  .guide{font-weight:700;font-size:18px;margin:4px 0 12px}
+  .fest{font-size:21px;margin:22px 0 10px}
+  .backlabel{font-size:14px;font-weight:700;color:var(--sea);margin-bottom:6px}
+  .back{border-top:10px solid var(--tone)}
+  .stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;margin-top:5px}
+  .stepper input{margin:0;text-align:center}
+  .stepper button{height:54px;font-size:26px}
+  .qr{text-align:center;margin-top:14px}
+  .qr img{width:220px;max-width:100%;border:1px solid var(--line);border-radius:12px;image-rendering:pixelated}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:11px 20px;font-size:16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  footer{max-width:560px;margin:0 auto;padding:0 16px 40px;font-size:14px;color:var(--sub);text-align:center;white-space:pre-line}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:48px;padding:0 16px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
+  .chip i{font-style:normal;opacity:.6;margin-left:2px}
+  .chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+
+  .card{position:relative;padding:0;cursor:pointer}
+  .card .up{display:flex;gap:10px;padding:16px 16px 14px}
+  .card .txt{flex:1}
+  .st{display:inline-block;font-size:14px;font-weight:800;border-radius:6px;padding:2px 9px;background:var(--sea-soft);color:var(--sea)}
+  .st.wait{background:var(--warm);color:var(--warm-ink);margin:0}
+  .st.off{background:var(--gray);color:var(--sub)}
+  .card b{display:block;font-size:23px;line-height:1.3;margin-top:6px}
+  .sm{display:block;font-size:15px;color:var(--sub)}
+  .ico{flex:none;width:62px;height:62px}
+  .card .low{position:relative;border-top:2px dashed var(--line);padding:12px 16px 16px}
+  .card .low::before,.card .low::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+  .card .low::before{left:-11px}.card .low::after{right:-11px}
+  .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .cells span{background:var(--bg);border-radius:10px;text-align:center;font-size:14px;color:var(--sub);padding:6px 0}
+  .cells strong{display:block;font-size:18px;color:var(--ink)}
+  .cells .big strong{font-size:22px;color:var(--sea)}
+  .card .wide{margin-top:12px}
+  .card.closed .wide{background:var(--gray);color:var(--sub)}
+
+  .menu{display:flex;gap:6px;margin-bottom:14px}
+  .menu button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:52px;padding:6px;font:inherit;font-size:16px;font-weight:700;color:var(--sub);cursor:pointer}
+  .menu button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .grid .ev{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;border:1.5px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .grid .ev:hover{border-color:var(--sea)}
+  .ev b{font-size:19px}
+  .toned{color:var(--tone)}
+  .small{display:block;font-size:14px;color:var(--sub)}
+  .top{display:flex;gap:8px;align-items:center}
+  .count{font-size:16px;margin-top:6px}
+  .count strong{font-size:22px;color:var(--sea)}
+  .bar{display:block;width:100%;height:8px;background:var(--gray);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--sea)}
+  .badge{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--sea-soft);color:var(--sea)}
+  .badge.amber{background:var(--warm);color:var(--warm-ink)}
+  .badge.gray{background:var(--gray);color:var(--sub)}
+  .need,.badge.need{background:var(--orange);color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .stats div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center}
+  .stats span{display:block;font-size:13px;color:var(--sub)}
+  .stats strong{font-size:19px;color:var(--ink)}
+  #rows{margin-top:14px}
+  .person{border-top:1px solid var(--gray);padding:12px 0}
+  .person.cancel{opacity:.5}
+  .cancel .badge{background:#f3e3e1;color:#9C3D24}
+  .line1{display:flex;gap:8px;align-items:center}
+  .who{flex:1;min-width:0;display:flex;gap:12px;align-items:center;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .who em{font-style:normal;font-weight:800;font-size:17px;color:var(--sea)}
+  .line1 .sms{padding:7px 14px;flex:none;min-width:88px}
+  .line1 .sms.done{background:var(--sea);border-color:var(--sea);color:#fff}
+  .bubble{margin-top:10px;background:var(--sea-soft);border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px;white-space:pre-line}
+  @media (max-width:600px){main .panel.back{margin:0 -16px 14px;border-radius:0;padding:20px 18px 24px}}
+  @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:0}}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<nav class="switch" id="adminBar" hidden><button type="button" id="tabUser">관리자 모드 나가기</button></nav>
+<header><div><small id="secret">(주)한서경컴퍼니</small><h1 id="pageTitle">행사 참가 신청</h1></div></header>
+<main id="main"><p class="meta center">행사 목록을 불러오는 중이에요…</p></main>
+<footer id="foot"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+  /* ===== 설정: 배포 후 여기만 채우면 됩니다 ===== */
+  const API_URL = '';   /* Google Apps Script 웹 앱 주소 (https://script.google.com/macros/s/.../exec) */
+  const HOST = '(주)한서경컴퍼니';
+  const CONTACT = '';   /* 문의처. 예: '행사 사무국 064-000-0000' */
+  const KEEP = '행사 후 1개월';
+  /* ============================================ */
+
+  const TONES = { '바다색': '#005B60', '숲색': '#2F5D3A', '자주색': '#6B3356', '황토색': '#8A4A12' };
+  const tone = e => `style="--tone:${TONES[e.tone] || TONES['바다색']}"`;
+  const nameOf = e => (e.fest ? e.fest + ' ' : '') + e.title;
+  const PICS = {
+    shell: '<path d="M14 40c2-14 14-24 26-22 6 1 9 6 8 11-1 6-7 9-12 8-4-1-6-4-5-7 1-2 3-3 5-2M14 40h30" fill="none" stroke="var(--tone)" stroke-width="3.5" stroke-linecap="round"/>',
+    yoga: '<circle cx="31" cy="16" r="5" fill="var(--tone)"/><path d="M31 22v14M18 28l13 4 13-4M20 46l11-10 11 10" fill="none" stroke="var(--tone)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    fam: '<circle cx="22" cy="20" r="5" fill="var(--tone)"/><circle cx="40" cy="20" r="5" fill="var(--tone)"/><circle cx="31" cy="31" r="4" fill="#F26B21"/><path d="M22 27v18M40 27v18" stroke="var(--tone)" stroke-width="4" stroke-linecap="round"/><path d="M31 37v9" stroke="#F26B21" stroke-width="4" stroke-linecap="round"/>',
+    star: '<path d="M31 14l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="none" stroke="var(--tone)" stroke-width="3.5" stroke-linejoin="round"/>'
+  };
+  const pic = e => {
+    const k = /낚시|소라|바다|갯벌/.test(e.title) ? 'shell' : /요가|명상|힐링|체조/.test(e.title) ? 'yoga' : e.team || /가족|팀/.test(e.title) ? 'fam' : 'star';
+    return `<svg class="ico" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="30" fill="var(--tone)" opacity=".12"/>${PICS[k]}</svg>`;
+  };
+
+  const $ = id => document.getElementById(id);
+  const main = $('main');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const digits = s => String(s).replace(/\D/g, '');
+  const DAYS = '일월화수목금토';
+  const kst = s => new Date(s.length === 10 ? s + 'T00:00:00+09:00' : s + ':00+09:00');
+  const ymd = s => { const [y, m, d] = s.split('-').map(Number); return { m, d, w: DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] }; };
+  const when = s => { const x = ymd(s); return `${x.m}월 ${x.d}일 (${x.w})`; };
+
+  /* 서버와 주고받기 */
+  async function call(action, data = {}) {
+    if (!API_URL) throw new Error('아직 신청 서버가 연결되지 않았어요. 담당자에게 알려 주세요.');
+    let r;
+    try { r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, data)) }); }
+    catch (e) { const x = new Error('인터넷 연결이 불안정해요. 잠시 뒤 다시 해 주세요.'); x.net = true; throw x; }
+    let j;
+    try { j = await r.json(); } catch (e) { const x = new Error('서버 응답을 읽지 못했어요. 잠시 뒤 다시 해 주세요.'); x.net = true; throw x; }
+    if (j.error) throw new Error(j.error);
+    return j;
+  }
+
+  let events = [], applies = [], messages = {}, adminPw = '', mode = 'user', userKind = '전체';
+  const unit = e => e.team ? '팀' : '명';
+  const used = e => e.used || 0;
+  const waitCnt = e => e.waitCount || 0;
+  const left = e => e.cap ? Math.max(0, e.cap - used(e)) : null;
+  const full = e => !!e.cap && (left(e) === 0 || waitCnt(e) > 0);
+  const endAt = e => kst(e.deadline || e.date);
+  const lastAt = e => kst(e.date);
+  const expired = e => Date.now() >= lastAt(e).getTime() || (Date.now() >= endAt(e).getTime() && !full(e));
+  const endText = e => {
+    const d = endAt(e), x = new Date(d.getTime() + 9 * 3600000), midnight = !x.getUTCHours() && !x.getUTCMinutes(), y = midnight ? new Date(x.getTime() - 1) : x;
+    const text = `${y.getUTCMonth() + 1}월 ${y.getUTCDate()}일 (${DAYS[y.getUTCDay()]}) ${midnight ? '밤 12시' : String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0')}`;
+    if (!e.cap || endAt(e) >= lastAt(e)) return text;
+    const w = new Date(lastAt(e).getTime() + 9 * 3600000 - 1);
+    return `${text} (대기는 ${w.getUTCMonth() + 1}월 ${w.getUTCDate()}일 밤 12시까지)`;
+  };
+  const seats = e => expired(e) ? '접수 마감' : full(e) ? `마감 · 대기 ${waitCnt(e)}${e.team ? '팀' : '건'}` : left(e) === null ? '접수 중' : '남은 자리 ' + left(e) + unit(e);
+  let timer;
+  const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('show'), 2600); };
+  const failBox = (msg, retry) => { main.innerHTML = `<div class="panel center"><h2>불러오지 못했어요</h2><p class="meta">${esc(msg)}</p><button type="button" class="btn wide" id="retry">다시 시도</button></div>`; $('retry').onclick = retry; };
+  $('foot').textContent = `주최 ${HOST}${CONTACT ? '\n문의 ' + CONTACT : ''}\n신청 정보는 행사 안내에만 쓰이고 ${KEEP} 뒤 지워집니다.`;
+
+  /* ---------- 참가자 ---------- */
+  const kindOf = e => e.team ? '가족·팀' : '개인';
+  function ticket(e) {
+    const d = ymd(e.date), x = expired(e), f = full(e), l = left(e);
+    const state = x ? '접수 마감' : f ? '정원 마감 · 대기 접수' : l !== null && l <= 5 ? '마감 임박' : '접수 중';
+    const cls = x ? ' off' : f || (l !== null && l <= 5) ? ' wait' : '';
+    const seatsCell = x ? '-' : f ? '대기 ' + waitCnt(e) : l === null ? '제한 없음' : l + unit(e);
+    const label = x ? '접수가 마감됐어요' : f ? '대기 신청하기' : e.team ? '우리 가족 신청하기' : '신청하기';
+    return `<div class="panel card${x ? ' closed' : ''}" data-id="${esc(e.id)}" role="button" tabindex="0" aria-label="${esc(e.title)} ${state}" ${tone(e)}>
+      <div class="up"><div class="txt"><span class="st${cls}">${kindOf(e)} · ${state}</span><b>${esc(e.title)}</b>${e.place ? '<span class="sm">장소 ' + esc(e.place) + '</span>' : ''}<span class="sm">마감 ${endText(e)}</span></div>${pic(e)}</div>
+      <div class="low"><div class="cells"><span>날짜<strong>${d.m}.${d.d} ${d.w}</strong></span><span>시간<strong>${e.time ? esc(e.time) : '안내 참고'}</strong></span><span class="big">남은 자리<strong>${seatsCell}</strong></span></div>
+      <span class="btn wide">${label}</span></div></div>`;
+  }
+  async function showList(refresh = true) {
+    if (refresh) {
+      main.innerHTML = '<p class="meta center">행사 목록을 불러오는 중이에요…</p>';
+      try { events = (await call('events')).events; } catch (err) { return failBox(err.message, () => showList()); }
+    }
+    const open = events.filter(e => e.open);
+    const list = open.filter(e => userKind === '전체' || kindOf(e) === userKind);
+    main.innerHTML = (open.length ? '<p class="guide">입장권을 눌러 신청해 주세요</p>' +
+      `<div class="chips">${['전체', '개인', '가족·팀'].map(k => `<button type="button" class="chip${k === userKind ? ' on' : ''}" data-k="${k}">${k}</button>`).join('')}</div>` +
+      (list.length ? [...new Set(list.map(x => x.fest || ''))].map(f => `<h2 class="fest">${esc(f || '기타 행사')}</h2>` + list.filter(x => (x.fest || '') === f).map(ticket).join('')).join('') : '<p class="meta center">이 종류로 접수 중인 행사가 없어요.</p>')
+      : '<p class="meta center">지금 접수 중인 행사가 없어요.</p>') +
+      '<div class="center" style="padding:10px"><button type="button" class="link" id="goCancel">내 신청 확인·취소</button></div>';
+    main.querySelectorAll('.chips .chip').forEach(c => c.onclick = () => { userKind = c.dataset.k; showList(false); });
+    main.querySelectorAll('.card').forEach(c => {
+      const e = events.find(x => x.id === c.dataset.id);
+      c.onclick = () => flipOpen(c, e);
+      c.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flipOpen(c, e); } };
+    });
+    $('goCancel').onclick = () => showCancel();
+  }
+
+  let flipping = false;
+  const turn = deg => ({ transform: `perspective(1000px) rotateY(${deg}deg)` });
+  const still = () => !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flipOpen(card, e) {
+    if (flipping) return;
+    if (still()) return showDetail(e);
+    flipping = true;
+    card.animate([turn(0), turn(90)], { duration: 250, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+      flipping = false;
+      if (!card.isConnected) return;
+      showDetail(e);
+      main.querySelector('.panel').animate([turn(-90), turn(0)], { duration: 250, easing: 'ease-out' });
+    };
+  }
+  function flipClose(e) {
+    if (flipping) return;
+    const panel = main.querySelector('.panel.back');
+    if (still() || !panel) return showList(false);
+    flipping = true;
+    panel.animate([turn(0), turn(-90)], { duration: 250, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+      flipping = false;
+      if (!panel.isConnected) return;
+      showList(false);
+      const card = main.querySelector(`.card[data-id="${e.id}"]`);
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest' });
+      card.animate([turn(90), turn(0)], { duration: 250, easing: 'ease-out' });
+    };
+  }
+
+  function showDetail(e) {
+    main.innerHTML = `<button type="button" class="link" id="back">‹ 행사 목록</button>
+      <div class="panel back" ${tone(e)}><p class="backlabel">입장권 뒷면 · ${esc(e.fest || '행사 안내')}</p><h2>${esc(e.title)}</h2>
+      <p class="meta">일시 ${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? '\n장소 ' + esc(e.place) : ''}\n접수 마감 ${endText(e)}\n신청 방식 ${e.team ? '팀·가족 신청' : '개인 신청'} · ${seats(e)}${e.info ? '\n' + esc(e.info) : ''}</p>
+      <h2 style="margin-top:18px">프로그램 안내</h2>
+      <div class="program">${e.program ? esc(e.program) : '프로그램 내용은 준비 중이에요.'}</div>
+      <button type="button" class="btn wide" id="applyNow"${expired(e) ? ' disabled' : ''}>${expired(e) ? '접수가 마감됐어요' : full(e) ? '대기 신청서 작성하기' : '신청서 작성하기'}</button></div>`;
+    $('back').onclick = () => flipClose(e);
+    $('applyNow').onclick = () => showForm(e);
+    scrollTo(0, 0);
+  }
+
+  function showForm(e) {
+    main.innerHTML = `<button type="button" class="link" id="back">‹ 행사 목록</button>
+      <form class="panel" id="form" novalidate>
+      ${full(e) ? '<p class="wait">정원이 차서 <b>대기 신청</b>으로 접수됩니다. 자리가 나면 신청 순서대로 확정돼요.</p>' : ''}
+      ${e.fest ? '<p class="backlabel">' + esc(e.fest) + '</p>' : ''}<h2>${esc(e.title)}</h2><p class="meta">일시 ${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? '\n장소 ' + esc(e.place) : ''}${e.info ? '\n' + esc(e.info) : ''}</p>
+      <h3>① 신청하는 분</h3>
+      <label class="check"><input type="checkbox" id="under14" name="under14">참가자가 만 14세 미만이에요</label>
+      <div id="gBox" hidden><label>보호자 성함<input name="gName" maxlength="30"></label></div>
+      ${e.team ? '<label>팀명<input name="teamName" maxlength="30"></label>' : ''}
+      <label><span id="whoLabel">${e.team ? '대표자 이름' : '이름'}</span><input name="who" maxlength="30" autocomplete="name"></label>
+      <label>${e.team ? '대표자 휴대폰 번호' : '휴대폰 번호'}<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
+      <div class="two"><label>${e.team ? '대표자 나이' : '나이'}<input name="age" type="number" inputmode="numeric" min="1" max="120"></label>
+      <label>사는 지역 (읍·면·동)<input name="area" maxlength="20" placeholder="예: 동홍동"></label></div>
+      ${e.team ? '<div class="lab"><label for="people">팀 인원수</label><div class="stepper"><button type="button" class="btn line" data-step="-1" aria-label="인원 줄이기">−</button><input id="people" name="people" type="number" min="1" max="20" value="4"><button type="button" class="btn line" data-step="1" aria-label="인원 늘리기">＋</button></div></div>' : ''}
+      <h3>② 취소 비밀번호와 남길 말</h3>
+      <label>취소용 비밀번호 (숫자 4자리)<input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
+      <p class="meta">신청을 취소할 때 필요해요. 은행 비밀번호는 쓰지 마세요.</p>
+      <p class="wait">가족이 같은 휴대폰 번호로 여러 명 신청할 때는 <b>사람마다 비밀번호 4자리를 다르게</b> 정해 주세요.</p>
+      <label>남기실 말 (선택)<textarea name="memo" rows="2" maxlength="300"></textarea></label>
+      <h3>③ 개인정보 동의</h3>
+      <div class="consent"><b>개인정보 수집·이용 안내</b><br>수집 항목: 이름, 휴대폰 번호, 나이, 사는 지역${e.team ? ', 팀 인원수, 팀명' : ''}, 취소용 비밀번호(암호화해 보관), 남기신 말 (14세 미만은 보호자 성함 포함)<br>이용 목적: 행사 참가 접수·취소 확인과 안내 문자 발송<br>보관 기간: ${KEEP} (이후 자동 삭제)<br>동의하지 않을 수 있으며, 동의하지 않으면 신청할 수 없습니다.
+      <label class="check"><input type="checkbox" name="agree">동의합니다</label></div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn wide" id="send">${full(e) ? '대기 신청하기' : '신청하기'}</button></form>`;
+    $('back').onclick = () => showList(false);
+    $('under14').onchange = ev => { $('gBox').hidden = !ev.target.checked; $('whoLabel').textContent = ev.target.checked ? '본인(참가자) 이름' : e.team ? '대표자 이름' : '이름'; };
+    main.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const i = $('people'); i.value = Math.min(20, Math.max(1, (Number(i.value) || 0) + Number(b.dataset.step))); });
+    main.querySelectorAll('input[type=tel]').forEach(i => i.oninput = () => { const n = digits(i.value).slice(0, 11); i.value = n.length < 4 ? n : n.length < 8 ? n.slice(0, 3) + '-' + n.slice(3) : n.slice(0, 3) + '-' + n.slice(3, n.length - 4) + '-' + n.slice(-4); });
+    let sending = false;
+    $('form').onsubmit = async ev => {
+      ev.preventDefault();
+      if (sending) return;
+      const f = ev.target.elements, val = n => f[n] ? f[n].value.trim() : '';
+      const phone = digits(val('phone')), age = Number(val('age')), people = e.team ? Math.floor(Number(val('people'))) : 1;
+      const fail = t => { $('err').textContent = t; };
+      if (e.team && !val('teamName')) return fail('팀명을 적어 주세요.');
+      if (!val('who')) return fail('이름을 적어 주세요.');
+      if (!/^01\d{8,9}$/.test(phone)) return fail('휴대폰 번호를 정확히 적어 주세요.');
+      if (!(age >= 1 && age <= 120)) return fail('나이를 적어 주세요.');
+      if (!val('area')) return fail('사는 지역을 적어 주세요.');
+      const child = f.under14.checked;
+      if (age < 14 && !child) return fail('만 14세 미만이면 위의 체크박스에 표시해 주세요.');
+      if (child && age >= 14) return fail('만 14세 미만 체크와 나이가 맞지 않아요.');
+      if (child && !val('gName')) return fail('보호자 성함을 적어 주세요.');
+      if (!(people >= 1 && people <= 20)) return fail('인원은 1~20명으로 적어 주세요.');
+      if (!/^\d{4}$/.test(val('pin'))) return fail('취소용 비밀번호를 숫자 4자리로 정해 주세요.');
+      if (!f.agree.checked) return fail('개인정보 수집·이용에 동의해 주세요.');
+      sending = true; fail(''); $('send').disabled = true; $('send').textContent = '보내는 중…';
+      try {
+        const r = await call('apply', { ev: e.id, name: val('who'), phone, age, area: val('area'), teamName: val('teamName'), people, memo: val('memo'), guardian: child ? val('gName') : '', pin: val('pin'), agree: true });
+        const wait = r.status === '대기';
+        main.innerHTML = `<div class="panel center"><h2>${wait ? '대기 신청이 접수됐어요' : '참가가 확정됐어요'}</h2><p class="meta">${wait ? '내 대기 순번' : '내 참가번호'}</p><div class="ticket">${wait ? r.waitNo + '번' : esc(r.no)}</div><p class="meta">${esc(nameOf(e))}\n${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? '\n장소 ' + esc(e.place) : ''}\n취소할 때는 정하신 비밀번호 4자리가 필요해요.\n이 화면을 캡처해 두시면 현장에서 편해요.</p><button type="button" class="btn wide" id="more">처음으로</button></div>`;
+        $('more').onclick = () => showList();
+        scrollTo(0, 0);
+      } catch (err) {
+        sending = false; $('send').disabled = false; $('send').textContent = full(e) ? '대기 신청하기' : '신청하기';
+        fail(err.net ? err.message + '\n두 번 신청되지 않도록, 다시 누르기 전에 "내 신청 확인"에서 접수됐는지 먼저 확인해 주세요.' : err.message);
+      }
+    };
+    scrollTo(0, 0);
+  }
+
+  function showCancel() {
+    main.innerHTML = `<button type="button" class="link" id="back">‹ 행사 목록</button>
+      <form class="panel" id="find" novalidate><h2>내 신청 확인·취소</h2><p class="meta">신청할 때 적은 이름과 번호를 넣어 주세요.</p>
+      <label>이름<input name="who" autocomplete="name"></label><label>휴대폰 번호<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000"></label>
+      <div class="err" id="findErr" role="alert"></div>
+      <button class="btn wide" id="findBtn">내 신청 찾기</button></form><div id="found"></div>`;
+    $('back').onclick = () => showList(false);
+    $('find').onsubmit = async ev => {
+      ev.preventDefault();
+      const f = ev.target.elements, name = f.who.value.trim(), phone = digits(f.phone.value);
+      const search = async () => {
+        $('findErr').textContent = ''; $('findBtn').disabled = true; $('findBtn').textContent = '찾는 중…';
+        let mine;
+        try { mine = (await call('mine', { name, phone })).list; }
+        catch (err) { $('findErr').textContent = err.message; return; }
+        finally { $('findBtn').disabled = false; $('findBtn').textContent = '내 신청 찾기'; }
+        $('found').innerHTML = mine.length ? mine.map(a => `<form class="panel mine" data-id="${esc(a.id)}" novalidate><h2>${esc((a.fest ? a.fest + ' ' : '') + a.title)}</h2><p class="meta">${a.status === '대기' ? '대기 ' + a.waitNo + '번' : '확정'} · 참가번호 ${esc(a.no)} · ${a.date ? when(a.date) : ''}${a.time ? ' ' + esc(a.time) : ''}${a.team ? ' · ' + esc(a.people) + '명' : ''}</p><label>취소용 비밀번호 4자리<input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><div class="err" role="alert"></div><button class="btn line">이 신청 취소</button></form>`).join('') : '<p class="meta center">일치하는 신청이 없어요.</p>';
+        $('found').querySelectorAll('.mine').forEach(form => {
+          const input = form.elements.pin, btn = form.querySelector('button'), err = form.querySelector('.err');
+          const fail = t => { err.textContent = t; btn.textContent = '이 신청 취소'; btn.disabled = false; };
+          input.oninput = () => { btn.textContent = '이 신청 취소'; };
+          form.onsubmit = async ev => {
+            ev.preventDefault();
+            if (!/^\d{4}$/.test(input.value)) return fail('비밀번호 4자리를 넣어 주세요.');
+            if (btn.textContent !== '정말 취소할게요') { err.textContent = ''; btn.textContent = '정말 취소할게요'; return; }
+            btn.disabled = true; btn.textContent = '취소하는 중…';
+            try { await call('cancel', { id: form.dataset.id, name, phone, pin: input.value }); toast('신청을 취소했어요'); search(); }
+            catch (e2) { input.value = ''; fail(e2.message); }
+          };
+        });
+      };
+      search();
+    };
+  }
+
+  /* ---------- 관리자 ---------- */
+  let view = 'list', listFilter = '접수 중', rowFilter = '전체', keyword = '', openRow = null, current = null, tpl = '접수 확인';
+  const stateOf = e => !e.open || expired(e) ? '접수 마감' : full(e) ? '정원 마감' : '접수 중';
+  const stateClass = s => ({ '접수 중': '', '정원 마감': ' amber', '접수 마감': ' gray' }[s]);
+  const applied = id => applies.filter(a => a.ev === id);
+  const needCount = id => applied(id).filter(a => a.needSms && a.status === '확정').length;
+  const chips = (items, on) => `<div class="chips">${items.map(([k, n]) => `<button type="button" class="chip${k === on ? ' on' : ''}" data-k="${k}">${k} <i>${n}</i></button>`).join('')}</div>`;
+  const setData = d => { events = d.events; applies = d.applies; messages = d.templates || {}; };
+  async function adminCall(act, extra = {}) {
+    try { setData(await call('admin', Object.assign({ pw: adminPw, act }, extra))); return true; }
+    catch (err) { toast(err.message); return false; }
+  }
+  const pageLink = id => location.origin + location.pathname + (id ? '?event=' + encodeURIComponent(id) : '');
+  function qrInto(box, link, label) {
+    if (!box.hidden) { box.hidden = true; return; }
+    if (typeof qrcode !== 'function') { box.innerHTML = '<p class="err">QR 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; box.hidden = false; return; }
+    const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+    const svg = qr.createSvgTag({ cellSize: 10, margin: 4, scalable: true });
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    box.innerHTML = `<img src="${qr.createDataURL(16, 64)}" alt="${esc(label)} QR코드"><p class="meta">${esc(label)}\n${esc(link)}</p><div class="row" style="justify-content:center"><a class="btn gold" href="${url}" download="QR_${esc(label).replace(/\s+/g, '_')}.svg">인쇄용 QR 저장 (SVG)</a></div><p class="meta">SVG는 크게 키워도 깨지지 않아 홍보물 인쇄에 좋아요. 인쇄 전 휴대폰으로 꼭 찍어 보세요.</p>`;
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function showAdmin() {
+    main.innerHTML = `<nav class="menu">${[['list', '행사 목록'], ['new', '＋ 새 프로그램'], ['msg', '문자 문구']].map(([k, t]) => `<button type="button" data-v="${k}" class="${view === k || (k === 'list' && view === 'event') ? 'on' : ''}">${t}</button>`).join('')}</nav><div id="body"></div>`;
+    main.querySelectorAll('.menu button').forEach(b => b.onclick = () => { view = b.dataset.v; showAdmin(); });
+    ({ list: adminList, event: adminEvent, new: adminNew, msg: adminMsg })[view]();
+  }
+
+  function adminList() {
+    const states = ['접수 중', '정원 마감', '접수 마감'];
+    const list = events.filter(e => stateOf(e) === listFilter).sort((a, b) => a.date.localeCompare(b.date));
+    $('body').innerHTML = `<div class="row" style="margin:0 0 12px"><button type="button" class="btn gold" id="mainQr">전체 신청 QR코드</button><button type="button" class="btn line" id="reload">새로고침</button></div><div id="mainQrBox" class="qr panel" hidden></div>` +
+      chips(states.map(s => [s, events.filter(e => stateOf(e) === s).length]), listFilter) +
+      `<div class="grid">${list.length ? list.map(e => {
+        const s = stateOf(e), w = waitCnt(e), n = needCount(e.id);
+        return `<button type="button" class="panel ev" data-id="${esc(e.id)}">
+          <span class="top"><span class="badge${stateClass(s)}">${s}</span> <span class="small">${e.team ? '팀·가족' : '개인'}</span></span>
+          ${e.fest ? '<span class="small">' + esc(e.fest) + '</span>' : ''}<b class="toned" ${tone(e)}>${esc(e.title)}</b><span class="small">${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? ' · ' + esc(e.place) : ''}</span>
+          <span class="small">마감 ${endText(e)}</span>
+          <span class="count">확정 <strong>${used(e)}</strong>${e.cap ? ' / ' + e.cap : ''}${unit(e)}${w ? ` · 대기 <strong>${w}</strong>` : ''}</span>
+          ${e.cap ? `<span class="bar"><span style="width:${Math.min(100, used(e) / e.cap * 100)}%"></span></span>` : ''}
+          ${n ? `<span class="badge need">문자 안내 필요 ${n}</span>` : ''}</button>`;
+      }).join('') : '<p class="meta center">해당하는 행사가 없어요.</p>'}</div>`;
+    $('mainQr').onclick = () => qrInto($('mainQrBox'), pageLink(), '전체 행사 신청');
+    $('reload').onclick = async () => { if (await adminCall('data')) { showAdmin(); toast('최신 내용으로 바꿨어요'); } };
+    $('body').querySelectorAll('.chip').forEach(c => c.onclick = () => { listFilter = c.dataset.k; showAdmin(); });
+    $('body').querySelectorAll('.ev').forEach(c => c.onclick = () => { current = c.dataset.id; view = 'event'; rowFilter = '전체'; keyword = ''; openRow = null; showAdmin(); scrollTo(0, 0); });
+  }
+
+  function adminEvent() {
+    const e = events.find(x => x.id === current);
+    if (!e) { view = 'list'; return showAdmin(); }
+    const list = applied(e.id), s = stateOf(e), l = left(e);
+    const match = (a, k) => k === '전체' || (k === '문자 필요' ? a.needSms && a.status === '확정' : a.status === k);
+    $('body').innerHTML = `<button type="button" class="link" id="toList">‹ 행사 목록</button>
+      <div class="panel"><span class="badge${stateClass(s)}">${s}</span><h2>${esc(nameOf(e))}</h2><p class="meta">${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? ' · ' + esc(e.place) : ''} · ${e.team ? '팀·가족 신청' : '개인 신청'}\n접수 마감 ${endText(e)}</p>
+        <div class="stats">${[['확정', used(e) + unit(e)], ['남은 자리', l === null ? '제한 없음' : l + unit(e)], ['대기', waitCnt(e)], ['취소', list.filter(a => a.status === '취소').length]].map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>
+        <div class="row"><button type="button" class="btn gold" id="copy">신청 링크 복사</button><button type="button" class="btn line" id="qrBtn">이 프로그램 QR코드</button><button type="button" class="btn line" id="toggle"${expired(e) ? ' disabled' : ''}>${expired(e) ? '마감 시간 지남' : e.open ? '접수 마감하기' : '접수 다시 열기'}</button></div><div id="qrBox" class="qr" hidden></div></div>
+      <div class="panel">${chips(['전체', '확정', '대기', '취소', '문자 필요'].map(k => [k, list.filter(a => match(a, k)).length]), rowFilter)}
+        <div class="two"><label>이름·번호 검색<input id="find" value="${esc(keyword)}" placeholder="이름, 팀명, 뒷자리"></label>
+        <label>보낼 문자 종류<select id="tpl">${Object.keys(messages).map(k => `<option${k === tpl ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label></div>
+        <div id="rows"></div></div>`;
+    const fill = a => (messages[tpl] || '').replaceAll('{이름}', a.name).replaceAll('{행사}', nameOf(e)).replaceAll('{날짜}', when(e.date)).replaceAll('{장소}', e.place || '').replaceAll('{번호}', a.no).replaceAll('{대기순번}', a.status === '대기' ? a.waitNo : '-');
+    const rows = () => {
+      const k = keyword.trim(), num = digits(k);
+      const shown = applied(e.id).filter(a => match(a, rowFilter) && (!k || a.name.includes(k) || (a.teamName || '').includes(k) || a.no === k || (num.length >= 3 && digits(a.phone).includes(num))));
+      $('rows').innerHTML = shown.length ? shown.map(a => `<div class="person${a.status === '취소' ? ' cancel' : ''}" data-id="${esc(a.id)}">
+        <div class="line1"><button type="button" class="who" aria-expanded="${openRow === a.id}"><em>${esc(a.no)}</em><span><b>${a.teamName ? esc(a.teamName) + ' · ' : ''}${esc(a.name)}</b><span class="small">${esc(a.phone)}</span></span></button>
+        <span class="badge${a.status === '대기' ? ' amber' : ''}">${esc(a.status)}${a.status === '대기' ? ' ' + a.waitNo + '번' : ''}</span><button type="button" class="btn line sms${a.sent.includes(tpl) ? ' done' : ''}">${a.sent.includes(tpl) ? '✓ 보냄' : '문자'}</button></div>
+        ${a.needSms && a.status === '확정' ? '<span class="badge need">대기→확정 · 문자 안내 필요</span>' : ''}
+        ${openRow === a.id ? `<p class="meta">${esc(a.age)}세 · ${esc(a.area)}${e.team ? ' · ' + esc(a.people) + '명' : ''}${a.guardian ? '\n만 14세 미만 · 보호자 ' + esc(a.guardian) : ''}${a.memo ? '\n' + esc(a.memo) : ''}\n신청 ${esc(a.created)}</p><div class="row">${a.status === '취소' ? '' : '<button type="button" class="btn line stop">취소 처리</button>'}<button type="button" class="btn line del">삭제</button></div>` : ''}</div>`).join('') : '<p class="meta center">해당하는 신청이 없어요.</p>';
+      $('rows').querySelectorAll('.person').forEach(el => {
+        const a = applies.find(x => x.id === el.dataset.id);
+        el.querySelector('.who').onclick = () => { openRow = openRow === a.id ? null : a.id; rows(); };
+        el.querySelector('.sms').onclick = () => {
+          const text = fill(a);
+          let b = el.querySelector('.bubble');
+          if (!b) { b = document.createElement('div'); b.className = 'bubble'; el.appendChild(b); }
+          b.textContent = text;
+          const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+          if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent)) location.href = `sms:${digits(a.phone)}${ios ? '&' : '?'}body=${encodeURIComponent(text)}`;
+          else toast('컴퓨터에서는 문구만 보여 줘요. 복사해서 보내 주세요.');
+          adminCall('sent', { id: a.id, tpl }).then(ok => { if (ok) rows(); });
+        };
+        const confirmBtn = (sel, label, act) => { const b = el.querySelector(sel); if (b) b.onclick = async () => { if (b.textContent !== label) { b.textContent = label; return; } b.disabled = true; if (await adminCall(act, { id: a.id })) showAdmin(); else b.disabled = false; }; };
+        confirmBtn('.stop', '정말 취소 처리', 'cancel');
+        confirmBtn('.del', '정말 삭제', 'delete');
+      });
+    };
+    rows();
+    $('toList').onclick = () => { view = 'list'; showAdmin(); };
+    $('toggle').onclick = async () => { if (await adminCall('toggle', { id: e.id })) showAdmin(); };
+    $('copy').onclick = async () => { try { await navigator.clipboard.writeText(pageLink(e.id)); toast('신청 링크를 복사했어요'); } catch (err) { toast(pageLink(e.id)); } };
+    $('qrBtn').onclick = () => qrInto($('qrBox'), pageLink(e.id), nameOf(e));
+    $('find').oninput = ev => { keyword = ev.target.value; rows(); };
+    $('tpl').onchange = ev => { tpl = ev.target.value; rows(); };
+    $('body').querySelectorAll('.chip').forEach(c => c.onclick = () => { rowFilter = c.dataset.k; if (rowFilter === '문자 필요') tpl = '참가 확정'; showAdmin(); });
+  }
+
+  function adminNew() {
+    $('body').innerHTML = `<form class="panel" id="newEv" novalidate><h2>새 프로그램 만들기</h2><label>큰 행사 이름<input name="fest" maxlength="60" list="fests" placeholder="예: 은갈치 축제"></label><datalist id="fests">${[...new Set(events.map(x => x.fest).filter(Boolean))].map(f => `<option value="${esc(f)}">`).join('')}</datalist>
+      <label>프로그램 이름<input name="ttl" maxlength="80" placeholder="예: 소라낚시 체험"></label>
+      <div class="two"><label>날짜<input name="date" type="date"></label><label>시작 시간 (선택)<input name="time" type="time"></label></div>
+      <div class="two"><label>신청 단위<select name="unit"><option value="">개인 신청</option><option value="team">팀·가족 신청</option></select></label><label>입장권 색<select name="tone">${Object.keys(TONES).map(k => `<option>${k}</option>`).join('')}</select></label></div>
+      <div class="two"><label>장소<input name="place"></label><label>정원 (0 = 제한 없음)<input name="cap" type="number" min="0" value="0"></label></div>
+      <p class="meta">정원은 개인 신청이면 명, 팀 신청이면 팀 수예요.</p>
+      <label>접수 마감 시간 (선택)<input name="deadline" type="datetime-local"></label>
+      <p class="meta">비워 두면 행사 전날 밤 12시에 자동 마감돼요. 그보다 이른 시간만 정할 수 있어요. 정원이 차면 대기 신청은 전날 밤 12시까지 받아요.</p>
+      <label>안내 문구<textarea name="info" rows="2"></textarea></label>
+      <label>프로그램 내용 (입장권 뒷면에 보여요)<textarea name="program" rows="14" placeholder="예: 14:00 가족 체험부스"></textarea></label>
+      <div class="err" id="newErr" role="alert"></div><button class="btn wide" id="mk">프로그램 만들기</button></form>`;
+    $('newEv').onsubmit = async ev => {
+      ev.preventDefault();
+      const f = ev.target.elements;
+      if (!f.ttl.value.trim() || !f.date.value) { $('newErr').textContent = '프로그램 이름과 날짜를 넣어 주세요.'; return; }
+      $('mk').disabled = true;
+      const ok = await adminCall('create', { ev: { fest: f.fest.value, tone: f.tone.value, title: f.ttl.value, date: f.date.value, time: f.time.value, deadline: f.deadline.value, place: f.place.value, info: f.info.value, program: f.program.value, cap: f.cap.value, team: f.unit.value === 'team' } });
+      $('mk').disabled = false;
+      if (ok) { view = 'list'; listFilter = '접수 중'; showAdmin(); toast('프로그램을 만들었어요'); }
+    };
+  }
+
+  function adminMsg() {
+    $('body').innerHTML = `<div class="panel"><h2>문자 문구</h2><p class="meta">{이름} {행사} {날짜} {장소} {번호} {대기순번}는 자동으로 바뀌어요.</p>${Object.keys(messages).map(k => `<label>${esc(k)}<textarea rows="3" data-k="${esc(k)}">${esc(messages[k])}</textarea></label>`).join('')}<button type="button" class="btn wide" id="saveMsg">문구 저장</button></div>`;
+    $('body').querySelectorAll('textarea').forEach(t => t.oninput = () => { messages[t.dataset.k] = t.value; });
+    $('saveMsg').onclick = async () => { if (await adminCall('templates', { templates: messages })) toast('문구를 저장했어요'); };
+  }
+
+  function setMode(m) {
+    mode = m;
+    $('adminBar').hidden = m !== 'admin';
+    main.classList.toggle('admin', m === 'admin');
+    if (m === 'admin') view = 'list';
+    else adminPw = '';
+    $('pageTitle').textContent = m === 'user' ? '행사 참가 신청' : '참가 신청 관리';
+    m === 'user' ? showList() : showAdmin();
+  }
+  $('tabUser').onclick = () => setMode('user');
+  /* 히든 버튼: 상단 회사 이름을 3초 안에 5번 누르면 관리자 비밀번호 화면 */
+  let taps = [];
+  $('secret').onclick = () => {
+    if (mode === 'admin') return;
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 3000).concat(now);
+    if (taps.length >= 5) { taps = []; showLogin(); }
+  };
+  function showLogin() {
+    $('pageTitle').textContent = '관리자 확인';
+    main.classList.remove('admin');
+    main.innerHTML = `<form class="panel" id="login" novalidate><h2>관리자 비밀번호</h2><label>비밀번호<input name="pw" type="password" autocomplete="current-password"></label><div class="err" id="pwErr" role="alert"></div><button class="btn wide" id="inBtn">들어가기</button></form><div class="center" style="padding:10px"><button type="button" class="link" id="pwBack">‹ 행사 목록</button></div>`;
+    $('pwBack').onclick = () => setMode('user');
+    $('login').onsubmit = async ev => {
+      ev.preventDefault();
+      const input = ev.target.elements.pw;
+      $('inBtn').disabled = true; $('pwErr').textContent = '';
+      try { setData(await call('admin', { pw: input.value, act: 'data' })); adminPw = input.value; setMode('admin'); scrollTo(0, 0); }
+      catch (err) { $('pwErr').textContent = err.message; input.value = ''; $('inBtn').disabled = false; }
+    };
+    scrollTo(0, 0);
+    $('login').elements.pw.focus();
+  }
+
+  /* 부스 QR(?event=행사ID)로 들어오면 그 프로그램 안내를 바로 보여 줌 */
+  (async () => {
+    await showList();
+    const id = new URLSearchParams(location.search).get('event');
+    const e = id && events.find(x => x.id === id && x.open);
+    if (e) showDetail(e);
+  })();
+}
+</script>
+</body>
+</html>
