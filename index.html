@@ -174,7 +174,7 @@
     return j;
   }
 
-  let events = [], applies = [], messages = {}, adminPw = '', mode = 'user', userKind = '전체';
+  let events = [], applies = [], messages = {}, adminPw = '', mode = 'user', userKind = '전체', userFest = null;
   const unit = e => e.team ? '팀' : '명';
   const used = e => e.used || 0;
   const waitCnt = e => e.waitCount || 0;
@@ -215,13 +215,17 @@
       try { events = (await call('events')).events; } catch (err) { return failBox(err.message, () => showList()); }
     }
     const open = events.filter(e => e.open);
-    const list = open.filter(e => userKind === '전체' || kindOf(e) === userKind);
-    main.innerHTML = (open.length ? '<p class="guide">입장권을 눌러 신청해 주세요</p>' +
-      `<div class="chips">${['전체', '개인', '가족·팀'].map(k => `<button type="button" class="chip${k === userKind ? ' on' : ''}" data-k="${k}">${k}</button>`).join('')}</div>` +
+    const fests = [...new Set(open.map(x => x.fest || ''))];
+    if (userFest !== null && !fests.includes(userFest)) userFest = null;
+    const list = open.filter(e => (userFest === null || (e.fest || '') === userFest) && (userKind === '전체' || kindOf(e) === userKind));
+    const festChips = fests.length > 1 ? '<p class="guide">행사 고르기</p><div class="chips fests">' + ['전체 행사', ...fests].map((f, i) => `<button type="button" class="chip${(i === 0 ? userFest === null : fests[i - 1] === userFest) ? ' on' : ''}" data-i="${i - 1}">${esc(i === 0 ? f : f || '기타 행사')}</button>`).join('') + '</div>' : '';
+    main.innerHTML = (open.length ? '<p class="guide">입장권을 눌러 신청해 주세요</p>' + festChips +
+      `<div class="chips kinds">${['전체', '개인', '가족·팀'].map(k => `<button type="button" class="chip${k === userKind ? ' on' : ''}" data-k="${k}">${k}</button>`).join('')}</div>` +
       (list.length ? [...new Set(list.map(x => x.fest || ''))].map(f => `<h2 class="fest">${esc(f || '기타 행사')}</h2>` + list.filter(x => (x.fest || '') === f).map(ticket).join('')).join('') : '<p class="meta center">이 종류로 접수 중인 행사가 없어요.</p>')
       : '<p class="meta center">지금 접수 중인 행사가 없어요.</p>') +
       '<div class="center" style="padding:10px"><button type="button" class="link" id="goCancel">내 신청 확인·취소</button></div>';
-    main.querySelectorAll('.chips .chip').forEach(c => c.onclick = () => { userKind = c.dataset.k; showList(false); });
+    main.querySelectorAll('.chips.kinds .chip').forEach(c => c.onclick = () => { userKind = c.dataset.k; showList(false); });
+    main.querySelectorAll('.chips.fests .chip').forEach(c => c.onclick = () => { const i = +c.dataset.i; userFest = i < 0 ? null : fests[i]; showList(false); });
     main.querySelectorAll('.card').forEach(c => {
       const e = events.find(x => x.id === c.dataset.id);
       c.onclick = () => flipOpen(c, e);
@@ -266,9 +270,12 @@
       <p class="meta">일시 ${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? '\n장소 ' + esc(e.place) : ''}\n접수 마감 ${endText(e)}\n신청 방식 ${e.team ? '팀·가족 신청' : '개인 신청'} · ${seats(e)}${e.info ? '\n' + esc(e.info) : ''}</p>
       <h2 style="margin-top:18px">프로그램 안내</h2>
       <div class="program">${e.program ? esc(e.program) : '프로그램 내용은 준비 중이에요.'}</div>
-      <button type="button" class="btn wide" id="applyNow"${expired(e) ? ' disabled' : ''}>${expired(e) ? '접수가 마감됐어요' : full(e) ? '대기 신청서 작성하기' : '신청서 작성하기'}</button></div>`;
+      ${expired(e) ? '' : '<label class="check" style="margin-top:16px"><input type="checkbox" id="readOk">위 내용을 충분히 숙지했습니다.</label>'}
+      <button type="button" class="btn wide" id="applyNow" disabled>${expired(e) ? '접수가 마감됐어요' : full(e) ? '대기 신청서 작성하기' : '신청서 작성하기'}</button></div>`;
     $('back').onclick = () => flipClose(e);
-    $('applyNow').onclick = () => showForm(e);
+    const ok = $('readOk');
+    if (ok) ok.onchange = () => { $('applyNow').disabled = !ok.checked; };
+    $('applyNow').onclick = () => { if (!expired(e) && ok && ok.checked) showForm(e); };
     scrollTo(0, 0);
   }
 
