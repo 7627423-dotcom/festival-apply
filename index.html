@@ -435,7 +435,7 @@
     $('body').innerHTML = `<button type="button" class="link" id="toList">‹ 행사 목록</button>
       <div class="panel"><span class="badge${stateClass(s)}">${s}</span><h2>${esc(nameOf(e))}</h2><p class="meta">${when(e.date)}${e.time ? ' ' + esc(e.time) : ''}${e.place ? ' · ' + esc(e.place) : ''} · ${e.team ? '팀·가족 신청' : '개인 신청'}\n접수 마감 ${endText(e)}</p>
         <div class="stats">${[['확정', used(e) + unit(e)], ['남은 자리', l === null ? '제한 없음' : l + unit(e)], ['대기', waitCnt(e)], ['취소', list.filter(a => a.status === '취소').length]].map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>
-        <div class="row"><button type="button" class="btn gold" id="copy">신청 링크 복사</button><button type="button" class="btn line" id="qrBtn">이 프로그램 QR코드</button><button type="button" class="btn line" id="toggle"${expired(e) ? ' disabled' : ''}>${expired(e) ? '마감 시간 지남' : e.open ? '접수 마감하기' : '접수 다시 열기'}</button></div><div id="qrBox" class="qr" hidden></div></div>
+        <div class="row"><button type="button" class="btn gold" id="copy">신청 링크 복사</button><button type="button" class="btn line" id="qrBtn">이 프로그램 QR코드</button><button type="button" class="btn line" id="toggle"${expired(e) ? ' disabled' : ''}>${expired(e) ? '마감 시간 지남' : e.open ? '접수 마감하기' : '접수 다시 열기'}</button></div><div id="qrBox" class="qr" hidden></div>${s === '접수 마감' ? '<div class="row"><button type="button" class="btn line" id="delEv">명단 엑셀 저장 후 행사 삭제</button></div><p class="meta">명단을 엑셀(CSV) 파일로 내려받은 뒤, 이 행사와 신청 기록을 모두 지워요. 지운 기록은 되돌릴 수 없어요.</p>' : ''}</div>
       <div class="panel">${chips(['전체', '확정', '대기', '취소', '문자 필요'].map(k => [k, list.filter(a => match(a, k)).length]), rowFilter)}
         <div class="two"><label>이름·번호 검색<input id="find" value="${esc(keyword)}" placeholder="이름, 팀명, 뒷자리"></label>
         <label>보낼 문자 종류<select id="tpl">${Object.keys(messages).map(k => `<option${k === tpl ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label></div>
@@ -472,6 +472,23 @@
     $('toggle').onclick = async () => { if (await adminCall('toggle', { id: e.id })) showAdmin(); };
     $('copy').onclick = async () => { try { await navigator.clipboard.writeText(pageLink(e.id)); toast('신청 링크를 복사했어요'); } catch (err) { toast(pageLink(e.id)); } };
     $('qrBtn').onclick = () => qrInto($('qrBox'), pageLink(e.id), nameOf(e));
+    if ($('delEv')) $('delEv').onclick = async () => {
+      const btn = $('delEv');
+      if (btn.textContent !== '명단 저장하고 정말 삭제') { btn.textContent = '명단 저장하고 정말 삭제'; return; }
+      btn.disabled = true;
+      const q = v => '"' + String(v ?? '').replaceAll('"', '""') + '"';
+      const head = ['참가번호', '상태', '대기순번', '이름', '팀명', '휴대폰', '나이', '사는 지역', '인원', '보호자', '남긴 말', '신청 일시'];
+      const lines = applied(e.id).map(a => [a.no, a.status, a.status === '대기' ? a.waitNo : '', a.name, a.teamName || '', a.phone, a.age || '', a.area, e.team ? a.people : '', a.guardian || '', a.memo || '', a.created].map(q).join(','));
+      const csv = '\ufeff' + [head.map(q).join(','), ...lines].join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const dl = document.createElement('a');
+      dl.href = url; dl.download = `명단_${nameOf(e)}_${e.date}.csv`.replace(/[\\/:*?"<>|\s]+/g, '_');
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      toast(`명단 ${lines.length}건을 저장했어요. 파일을 확인한 뒤 삭제를 진행해요.`);
+      if (!confirm(`명단 ${lines.length}건이 "${dl.download}" 파일로 내려받아졌는지 확인해 주세요.\n\n확인을 누르면 이 행사와 신청 기록을 모두 지워요. 되돌릴 수 없어요.`)) { btn.disabled = false; btn.textContent = '명단 엑셀 저장 후 행사 삭제'; return; }
+      if (await adminCall('deleteEvent', { id: e.id })) { view = 'list'; showAdmin(); toast('행사와 신청 기록을 삭제했어요'); }
+      else { btn.disabled = false; btn.textContent = '명단 엑셀 저장 후 행사 삭제'; }
+    };
     $('find').oninput = ev => { keyword = ev.target.value; rows(); };
     $('tpl').onchange = ev => { tpl = ev.target.value; rows(); };
     $('body').querySelectorAll('.chip').forEach(c => c.onclick = () => { rowFilter = c.dataset.k; if (rowFilter === '문자 필요') tpl = '참가 확정'; showAdmin(); });
