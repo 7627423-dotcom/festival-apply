@@ -354,7 +354,7 @@
       const search = async () => {
         $('findErr').textContent = ''; $('findBtn').disabled = true; $('findBtn').textContent = '찾는 중…';
         let mine;
-        try { mine = (await call('mine', { name, phone })).list; }
+        try { mine = (await call('mine', { name, phone })).list.filter(a => !a.date || Date.now() < kst(a.date).getTime()); }
         catch (err) { $('findErr').textContent = err.message; return; }
         finally { $('findBtn').disabled = false; $('findBtn').textContent = '내 신청 찾기'; }
         $('found').innerHTML = mine.length ? mine.map(a => `<form class="panel mine" data-id="${esc(a.id)}" novalidate><h2>${esc((a.fest ? a.fest + ' ' : '') + a.title)}</h2><p class="meta">${a.status === '대기' ? '대기 ' + a.waitNo + '번' : '확정'} · 참가번호 ${esc(a.no)} · ${a.date ? when(a.date) : ''}${a.time ? ' ' + esc(a.time) : ''}${a.team ? ' · ' + esc(a.people) + '명' : ''}</p><label>취소용 비밀번호 4자리<input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><div class="err" role="alert"></div><button class="btn line">이 신청 취소</button></form>`).join('') : '<p class="meta center">일치하는 신청이 없어요.</p>';
